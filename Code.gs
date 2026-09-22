@@ -59,6 +59,14 @@ function doPost(e) {
 }
 
 // ============================================
+// HANDLE GET REQUESTS (for CORS preflight)
+// ============================================
+
+function doGet(e) {
+  return createResponse(true, 'Service is running', null);
+}
+
+// ============================================
 // TIME CHECK FUNCTION
 // ============================================
 
@@ -225,7 +233,10 @@ function createResponse(success, message, userName) {
   
   return ContentService
     .createTextOutput(JSON.stringify(output))
-    .setMimeType(ContentService.MimeType.JSON);
+    .setMimeType(ContentService.MimeType.JSON)
+    .setHeader('Access-Control-Allow-Origin', '*')
+    .setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+    .setHeader('Access-Control-Allow-Headers', 'Content-Type');
 }
 
 // ============================================
