@@ -1,0 +1,259 @@
+// ============================================
+// CONFIGURATION - Replace with your values
+// ============================================
+
+// Replace with your Google Sheet IDs
+const REGISTRATION_SHEET_ID = 'YOUR_REGISTRATION_SHEET_ID_HERE';
+const ATTENDANCE_SHEET_ID = 'YOUR_ATTENDANCE_SHEET_ID_HERE';
+
+// Sheet names
+const REGISTRATION_SHEET_NAME = 'Registration';
+const ATTENDANCE_SHEET_NAME = 'Sheet1'; // Or whatever the sheet name is in your attendance spreadsheet
+
+// Time restrictions (24-hour format)
+const START_HOUR = 6;
+const START_MINUTE = 15;
+const END_HOUR = 7;
+const END_MINUTE = 15;
+
+// Column index for mobile number in Registration sheet (0-indexed)
+const MOBILE_COLUMN_INDEX = 6; // Column G (7th column, 0-indexed = 6)
+
+// ============================================
+// MAIN FUNCTION - Handles POST requests
+// ============================================
+
+function doPost(e) {
+  try {
+    // Parse incoming data
+    const data = JSON.parse(e.postData.contents);
+    const mobile = data.mobile;
+
+    // Validate mobile number
+    if (!mobile || !/^[0-9]{10}$/.test(mobile)) {
+      return createResponse(false, 'Invalid mobile number format', null);
+    }
+
+    // Check time restriction
+    if (!isWithinAllowedTime()) {
+      return createResponse(false, 'Access is only allowed between 6:15 AM and 7:15 AM', null);
+    }
+
+    // Check if user is registered and get their name
+    const userName = getUserName(mobile);
+
+    // Mark attendance (all users allowed)
+    const marked = markAttendance(mobile);
+    
+    if (marked) {
+      // Return success with user name (if found)
+      return createResponse(true, 'Attendance marked successfully', userName);
+    } else {
+      return createResponse(false, 'Failed to mark attendance. Please try again.', null);
+    }
+
+  } catch (error) {
+    Logger.log('Error in doPost: ' + error.toString());
+    return createResponse(false, 'Server error: ' + error.toString(), null);
+  }
+}
+
+// ============================================
+// TIME CHECK FUNCTION
+// ============================================
+
+function isWithinAllowedTime() {
+  const now = new Date();
+  const currentHour = now.getHours();
+  const currentMinute = now.getMinutes();
+  
+  // Convert times to minutes for easier comparison
+  const currentTimeInMinutes = currentHour * 60 + currentMinute;
+  const startTimeInMinutes = START_HOUR * 60 + START_MINUTE;
+  const endTimeInMinutes = END_HOUR * 60 + END_MINUTE;
+  
+  return currentTimeInMinutes >= startTimeInMinutes && currentTimeInMinutes <= endTimeInMinutes;
+}
+
+// ============================================
+// GET USER NAME FROM REGISTRATION DATA
+// ============================================
+
+function getUserName(mobile) {
+  try {
+    const ss = SpreadsheetApp.openById(REGISTRATION_SHEET_ID);
+    const registrationSheet = ss.getSheetByName(REGISTRATION_SHEET_NAME);
+    
+    if (!registrationSheet) {
+      Logger.log('Registration sheet not found');
+      return null;
+    }
+
+    const data = registrationSheet.getDataRange().getValues();
+    
+    // Column indices (0-indexed)
+    const NAME_COLUMN_INDEX = 1; // Column B (Name)
+    
+    // Skip header row, start from index 1
+    for (let i = 1; i < data.length; i++) {
+      const rowMobile = String(data[i][MOBILE_COLUMN_INDEX]).trim();
+      if (rowMobile === mobile) {
+        const name = String(data[i][NAME_COLUMN_INDEX]).trim();
+        return name || null;
+      }
+    }
+    
+    return null; // Not found in registration
+  } catch (error) {
+    Logger.log('Error in getUserName: ' + error.toString());
+    return null;
+  }
+}
+
+// ============================================
+// REGISTRATION CHECK FUNCTION (Optional - kept for reference)
+// ============================================
+
+function isRegistered(mobile) {
+  try {
+    const ss = SpreadsheetApp.openById(REGISTRATION_SHEET_ID);
+    const registrationSheet = ss.getSheetByName(REGISTRATION_SHEET_NAME);
+    
+    if (!registrationSheet) {
+      Logger.log('Registration sheet not found');
+      return false;
+    }
+
+    const data = registrationSheet.getDataRange().getValues();
+    
+    // Skip header row, start from index 1
+    for (let i = 1; i < data.length; i++) {
+      const rowMobile = String(data[i][MOBILE_COLUMN_INDEX]).trim();
+      if (rowMobile === mobile) {
+        return true;
+      }
+    }
+    
+    return false;
+  } catch (error) {
+    Logger.log('Error in isRegistered: ' + error.toString());
+    return false;
+  }
+}
+
+// ============================================
+// ATTENDANCE MARKING FUNCTION
+// ============================================
+
+function markAttendance(mobile) {
+  try {
+    // Open the SEPARATE attendance spreadsheet
+    const ss = SpreadsheetApp.openById(ATTENDANCE_SHEET_ID);
+    let attendanceSheet = ss.getSheetByName(ATTENDANCE_SHEET_NAME);
+    
+    // Create attendance sheet if it doesn't exist
+    if (!attendanceSheet) {
+      attendanceSheet = ss.insertSheet(ATTENDANCE_SHEET_NAME);
+      attendanceSheet.getRange('A1').setValue('Phone Number');
+    }
+
+    const today = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
+    
+    // Get all data from attendance sheet
+    const lastRow = Math.max(attendanceSheet.getLastRow(), 1);
+    const lastCol = Math.max(attendanceSheet.getLastColumn(), 1);
+    
+    // Get headers (first row)
+    const headers = attendanceSheet.getRange(1, 1, 1, lastCol).getValues()[0];
+    
+    // Check if today's date column exists
+    let dateColumnIndex = -1;
+    for (let i = 0; i < headers.length; i++) {
+      if (headers[i] === today) {
+        dateColumnIndex = i;
+        break;
+      }
+    }
+    
+    // If today's date column doesn't exist, create it
+    if (dateColumnIndex === -1) {
+      dateColumnIndex = headers.length;
+      attendanceSheet.getRange(1, dateColumnIndex + 1).setValue(today);
+    }
+    
+    // Get all phone numbers in column A (to check for duplicates)
+    let phoneNumbers = [];
+    if (lastRow > 1) {
+      phoneNumbers = attendanceSheet.getRange(2, 1, lastRow - 1, 1).getValues().flat();
+    }
+    
+    // Find if mobile number already exists (prevent duplicates)
+    let phoneRowIndex = -1;
+    for (let i = 0; i < phoneNumbers.length; i++) {
+      if (String(phoneNumbers[i]).trim() === mobile) {
+        phoneRowIndex = i + 2; // +2 because we start from row 2 and array is 0-indexed
+        break;
+      }
+    }
+    
+    // If mobile number doesn't exist, add it to a new row
+    if (phoneRowIndex === -1) {
+      phoneRowIndex = lastRow + 1;
+      attendanceSheet.getRange(phoneRowIndex, 1).setValue(mobile);
+    }
+    
+    // Mark attendance as "true" for today's date (using the existing row for this phone number)
+    attendanceSheet.getRange(phoneRowIndex, dateColumnIndex + 1).setValue('true');
+    
+    return true;
+  } catch (error) {
+    Logger.log('Error in markAttendance: ' + error.toString());
+    return false;
+  }
+}
+
+// ============================================
+// HELPER FUNCTION - Create JSON response
+// ============================================
+
+function createResponse(success, message, userName) {
+  const output = {
+    success: success,
+    message: message,
+    userName: userName || null
+  };
+  
+  return ContentService
+    .createTextOutput(JSON.stringify(output))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+// ============================================
+// TEST FUNCTIONS (for debugging)
+// ============================================
+
+function testTimeCheck() {
+  Logger.log('Current time check: ' + isWithinAllowedTime());
+}
+
+function testGetUserName() {
+  const testMobile = '9876543210'; // Replace with a test number
+  const name = getUserName(testMobile);
+  Logger.log('User name for ' + testMobile + ': ' + (name || 'Not found'));
+}
+
+function testMarkAttendance() {
+  const testMobile = '9876543210'; // Replace with a test number
+  Logger.log('Attendance marked: ' + markAttendance(testMobile));
+}
+
+function testFullFlow() {
+  const testData = {
+    postData: {
+      contents: JSON.stringify({ mobile: '9876543210' }) // Replace with a test number
+    }
+  };
+  
+  const result = doPost(testData);
+  Logger.log(result.getContent());
+}
