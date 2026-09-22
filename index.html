@@ -1,9 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Daily Meet Access</title>
+    <title>إشراق الإيمان - Campus Dars</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -12,47 +15,170 @@
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Tajawal', 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #8B9A46 0%, #4A6741 50%, #2D4A2B 100%);
             min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
             padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Decorative Background Pattern */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 150px;
+            background: linear-gradient(135deg, #B8C756 0%, #7A8F3E 100%);
+            clip-path: polygon(0 0, 100% 0, 100% 60%, 0 100%);
+            z-index: 0;
+        }
+
+        body::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 200px;
+            background: linear-gradient(135deg, #2D4A2B 0%, #1A3319 100%);
+            clip-path: polygon(0 40%, 100% 0, 100% 100%, 0 100%);
+            z-index: 0;
         }
 
         .container {
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            padding: 40px;
-            max-width: 450px;
+            background: linear-gradient(135deg, rgba(250, 250, 240, 0.98) 0%, rgba(245, 245, 235, 0.98) 100%);
+            border-radius: 30px;
+            box-shadow: 0 20px 80px rgba(0, 0, 0, 0.4);
+            padding: 40px 35px;
+            max-width: 480px;
             width: 100%;
+            position: relative;
+            z-index: 1;
+            border: 3px solid #8B9A46;
         }
 
-        .header {
+        /* Logo/Header Section */
+        .logo-section {
             text-align: center;
-            margin-bottom: 30px;
+            margin-bottom: 25px;
         }
 
-        .header h1 {
-            color: #333;
-            font-size: 28px;
+        .logo-text {
+            font-family: 'Amiri', serif;
+            font-size: 48px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #7A8F3E 0%, #4A6741 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 5px;
+            line-height: 1.2;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .campus-dars {
+            font-size: 14px;
+            color: #4A6741;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
             margin-bottom: 10px;
         }
 
-        .time-info {
-            background: #f0f4ff;
-            border-left: 4px solid #667eea;
-            padding: 15px;
-            margin-bottom: 25px;
-            border-radius: 8px;
+        .course-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #6B7F35 0%, #4A6741 100%);
+            color: white;
+            padding: 8px 25px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 15px rgba(107, 127, 53, 0.3);
         }
 
-        .time-info p {
-            color: #555;
+        .arabic-title {
+            font-family: 'Amiri', serif;
+            font-size: 28px;
+            color: #2D4A2B;
+            font-weight: 700;
+            margin-bottom: 20px;
+            direction: rtl;
+        }
+
+        /* Info Box */
+        .info-box {
+            background: linear-gradient(135deg, rgba(139, 154, 70, 0.15) 0%, rgba(74, 103, 65, 0.15) 100%);
+            border: 2px solid #8B9A46;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 25px;
+            direction: rtl;
+        }
+
+        .lecture-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .meet-icon {
+            background: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .lecture-details h3 {
+            color: #2D4A2B;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .lecture-details p {
+            color: #4A6741;
             font-size: 14px;
-            line-height: 1.6;
+            font-weight: 500;
+        }
+
+        .time-highlight {
+            background: white;
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .time-highlight strong {
+            color: #6B7F35;
+            font-size: 16px;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .time-highlight span {
+            color: #2D4A2B;
+            font-size: 24px;
+            font-weight: 700;
+            font-family: 'Amiri', serif;
+        }
+
+        /* Form Section */
+        .form-section {
+            margin-bottom: 20px;
         }
 
         .form-group {
@@ -61,94 +187,119 @@
 
         label {
             display: block;
-            color: #333;
+            color: #2D4A2B;
             font-weight: 600;
-            margin-bottom: 8px;
-            font-size: 14px;
+            margin-bottom: 10px;
+            font-size: 16px;
+            text-align: right;
         }
 
         input[type="tel"] {
             width: 100%;
-            padding: 15px;
-            border: 2px solid #e0e0e0;
-            border-radius: 10px;
-            font-size: 16px;
+            padding: 16px;
+            border: 2px solid #8B9A46;
+            border-radius: 15px;
+            font-size: 18px;
             transition: all 0.3s;
+            background: white;
+            text-align: center;
+            font-family: 'Tajawal', sans-serif;
+            direction: ltr;
+        }
+
+        input[type="tel"]:disabled {
+            background: #f5f5f5;
+            border-color: #ccc;
+            color: #999;
+            cursor: not-allowed;
         }
 
         input[type="tel"]:focus {
             outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            border-color: #6B7F35;
+            box-shadow: 0 0 0 4px rgba(139, 154, 70, 0.2);
+        }
+
+        input[type="tel"]:disabled:focus {
+            border-color: #ccc;
+            box-shadow: none;
+        }
+
+        input[type="tel"]::placeholder {
+            color: #999;
+            font-size: 14px;
+        }
+
+        input[type="tel"]:disabled::placeholder {
+            color: #bbb;
         }
 
         .btn {
             width: 100%;
-            padding: 15px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 18px;
+            background: linear-gradient(135deg, #6B7F35 0%, #4A6741 100%);
             color: white;
             border: none;
-            border-radius: 10px;
-            font-size: 16px;
-            font-weight: 600;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: 700;
             cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
+            transition: all 0.3s;
+            box-shadow: 0 6px 25px rgba(107, 127, 53, 0.4);
+            font-family: 'Tajawal', sans-serif;
         }
 
         .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 35px rgba(107, 127, 53, 0.5);
         }
 
         .btn:active {
-            transform: translateY(0);
+            transform: translateY(-1px);
         }
 
         .btn:disabled {
             background: #ccc;
             cursor: not-allowed;
             transform: none;
+            box-shadow: none;
         }
 
+        /* Messages */
         .message {
             margin-top: 20px;
-            padding: 15px;
-            border-radius: 10px;
+            padding: 18px;
+            border-radius: 15px;
             text-align: center;
-            font-size: 14px;
+            font-size: 16px;
             display: none;
+            font-weight: 600;
         }
 
         .message.error {
-            background: #fee;
-            color: #c33;
-            border: 1px solid #fcc;
+            background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);
+            color: #c53030;
+            border: 2px solid #fc8181;
         }
 
         .message.success {
-            background: #efe;
-            color: #3c3;
-            border: 1px solid #cfc;
-        }
-
-        .message.info {
-            background: #ffeaa7;
-            color: #d63031;
-            border: 1px solid #fdcb6e;
+            background: linear-gradient(135deg, #f0fff4 0%, #c6f6d5 100%);
+            color: #22543d;
+            border: 2px solid #68d391;
         }
 
         .loading {
             display: none;
             text-align: center;
-            margin-top: 15px;
+            margin-top: 20px;
         }
 
         .spinner {
-            border: 3px solid #f3f3f3;
-            border-top: 3px solid #667eea;
+            border: 4px solid rgba(139, 154, 70, 0.2);
+            border-top: 4px solid #6B7F35;
             border-radius: 50%;
-            width: 40px;
-            height: 40px;
+            width: 50px;
+            height: 50px;
             animation: spin 1s linear infinite;
             margin: 0 auto;
         }
@@ -157,27 +308,90 @@
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
         }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 2px solid rgba(139, 154, 70, 0.3);
+        }
+
+        .footer-brand {
+            color: #4A6741;
+            font-weight: 600;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+        }
+
+        .footer-social {
+            margin-top: 10px;
+            color: #6B7F35;
+            font-size: 13px;
+        }
+
+        /* Decorative Islamic Pattern */
+        .pattern-decoration {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 40px;
+            height: 40px;
+            opacity: 0.1;
+            color: #4A6741;
+            font-size: 40px;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .container {
+                padding: 30px 25px;
+            }
+
+            .logo-text {
+                font-size: 40px;
+            }
+
+            .arabic-title {
+                font-size: 24px;
+            }
+        }
     </style>
 </head>
 <body>
     <div class="container">
-        <div class="header">
-            <h1>📹 Daily Meet Access</h1>
+        <div class="pattern-decoration">☪</div>
+        
+        <div class="logo-section">
+            <div class="logo-text">إشراق الإيمان</div>
+            <div class="campus-dars">CAMPUS DARS</div>
+            <div class="course-badge">Course 02</div>
+            <div class="arabic-title">خلاصة الفقه الإسلامي</div>
         </div>
 
-        <div class="time-info">
-            <p><strong>⏰ Access Hours:</strong> 6:15 AM - 7:15 AM (Daily)</p>
-            <p>Enter your mobile number to join the meeting.</p>
+        <div class="info-box">
+            <div class="lecture-info">
+                <div class="meet-icon">📹</div>
+                <div class="lecture-details">
+                    <h3>Google Meet</h3>
+                    <p>محاضرة يومية مباشرة</p>
+                </div>
+            </div>
+            
+            <div class="time-highlight">
+                <strong>⏰ وقت المحاضرة</strong>
+                <span>6:15 - 7:15 صباحاً</span>
+            </div>
         </div>
 
-        <form id="accessForm">
+        <form id="accessForm" class="form-section">
             <div class="form-group">
-                <label for="mobile">Mobile Number</label>
+                <label for="mobile">أدخل رقم الهاتف</label>
                 <input 
                     type="tel" 
                     id="mobile" 
                     name="mobile" 
-                    placeholder="Enter 10-digit mobile number"
+                    placeholder="10-digit mobile number"
                     pattern="[0-9]{10}"
                     maxlength="10"
                     required
@@ -185,7 +399,7 @@
             </div>
 
             <button type="submit" class="btn" id="submitBtn">
-                Join Meeting
+                انضم إلى المحاضرة
             </button>
         </form>
 
@@ -194,6 +408,10 @@
         </div>
 
         <div class="message" id="message"></div>
+
+        <div class="footer">
+            <div class="footer-brand">ISHRAQ CREW</div>
+        </div>
     </div>
 
     <script>
@@ -203,20 +421,66 @@
         // Google Meet Link
         const MEET_LINK = 'YOUR_GOOGLE_MEET_LINK_HERE';
 
+        // Time restrictions (24-hour format)
+        const START_HOUR = 6;
+        const START_MINUTE = 15;
+        const END_HOUR = 7;
+        const END_MINUTE = 15;
+
         const form = document.getElementById('accessForm');
         const submitBtn = document.getElementById('submitBtn');
         const loading = document.getElementById('loading');
         const messageDiv = document.getElementById('message');
         const mobileInput = document.getElementById('mobile');
 
+        // Check if current time is within allowed window
+        function isWithinAllowedTime() {
+            const now = new Date();
+            const currentHour = now.getHours();
+            const currentMinute = now.getMinutes();
+            
+            const currentTimeInMinutes = currentHour * 60 + currentMinute;
+            const startTimeInMinutes = START_HOUR * 60 + START_MINUTE;
+            const endTimeInMinutes = END_HOUR * 60 + END_MINUTE;
+            
+            return currentTimeInMinutes >= startTimeInMinutes && currentTimeInMinutes <= endTimeInMinutes;
+        }
+
+        // Check and update input/button state
+        function updateAccessState() {
+            if (!isWithinAllowedTime()) {
+                mobileInput.disabled = true;
+                mobileInput.placeholder = 'Access restricted outside 6:15-7:15 AM';
+                submitBtn.disabled = true;
+                showMessage('⏰ المحاضرة متاحة فقط من 6:15 صباحاً إلى 7:15 صباحاً', 'error');
+            } else {
+                mobileInput.disabled = false;
+                mobileInput.placeholder = '10-digit mobile number';
+                submitBtn.disabled = false;
+                messageDiv.style.display = 'none';
+            }
+        }
+
+        // Initial check on page load
+        updateAccessState();
+
+        // Check every minute to automatically enable/disable
+        setInterval(updateAccessState, 60000); // Check every 60 seconds
+
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
             
+            // Double-check time restriction
+            if (!isWithinAllowedTime()) {
+                showMessage('⏰ المحاضرة متاحة فقط من 6:15 صباحاً إلى 7:15 صباحاً', 'error');
+                return;
+            }
+
             const mobile = mobileInput.value.trim();
             
             // Validate mobile number
             if (!/^[0-9]{10}$/.test(mobile)) {
-                showMessage('Please enter a valid 10-digit mobile number', 'error');
+                showMessage('الرجاء إدخال رقم هاتف صحيح مكون من 10 أرقام', 'error');
                 return;
             }
 
@@ -240,26 +504,31 @@
                     // Create personalized welcome message
                     let welcomeMessage = '';
                     if (data.userName) {
-                        // User is registered - show personalized welcome
-                        welcomeMessage = `🎉 Welcome, ${data.userName}! Attendance marked successfully.`;
+                        // User is registered - show personalized welcome in Arabic
+                        welcomeMessage = `🎉 مرحباً ${data.userName}! تم تسجيل الحضور بنجاح`;
                     } else {
-                        // User is not registered - show general welcome
-                        welcomeMessage = '✅ Welcome! Attendance marked successfully.';
+                        // User is not registered - show general welcome in Arabic
+                        welcomeMessage = '✅ مرحباً بك! تم تسجيل الحضور بنجاح';
                     }
                     
-                    showMessage(welcomeMessage + ' Redirecting to Meet...', 'success');
+                    showMessage(welcomeMessage + '\nجارٍ التوجيه إلى المحاضرة...', 'success');
                     
                     // Redirect to Google Meet after 2 seconds
                     setTimeout(() => {
                         window.location.href = MEET_LINK;
                     }, 2000);
                 } else {
-                    showMessage(data.message || 'Access denied', 'error');
+                    // Show error message in Arabic
+                    let errorMsg = data.message;
+                    if (errorMsg.includes('only allowed between')) {
+                        errorMsg = 'المحاضرة متاحة فقط من 6:15 صباحاً إلى 7:15 صباحاً';
+                    }
+                    showMessage(errorMsg, 'error');
                     submitBtn.disabled = false;
                 }
             } catch (error) {
                 console.error('Error:', error);
-                showMessage('❌ Connection error. Please try again.', 'error');
+                showMessage('❌ خطأ في الاتصال. الرجاء المحاولة مرة أخرى', 'error');
                 submitBtn.disabled = false;
             } finally {
                 loading.style.display = 'none';
