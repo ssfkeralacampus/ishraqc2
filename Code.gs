@@ -59,11 +59,45 @@ function doPost(e) {
 }
 
 // ============================================
-// HANDLE GET REQUESTS (for CORS preflight)
+// HANDLE GET REQUESTS (for CORS preflight and attendance marking)
 // ============================================
 
 function doGet(e) {
-  return createResponse(true, 'Service is running', null);
+  try {
+    // Check if mobile parameter is provided
+    if (e.parameter && e.parameter.mobile) {
+      const mobile = e.parameter.mobile;
+      
+      // Validate mobile number
+      if (!mobile || !/^[0-9]{10}$/.test(mobile)) {
+        return createResponse(false, 'Invalid mobile number format', null);
+      }
+
+      // Check time restriction
+      if (!isWithinAllowedTime()) {
+        return createResponse(false, 'Access is only allowed between 6:15 AM and 7:15 AM', null);
+      }
+
+      // Check if user is registered and get their name
+      const userName = getUserName(mobile);
+
+      // Mark attendance (all users allowed)
+      const marked = markAttendance(mobile);
+      
+      if (marked) {
+        // Return success with user name (if found)
+        return createResponse(true, 'Attendance marked successfully', userName);
+      } else {
+        return createResponse(false, 'Failed to mark attendance. Please try again.', null);
+      }
+    }
+    
+    // Default response
+    return createResponse(true, 'Service is running', null);
+  } catch (error) {
+    Logger.log('Error in doGet: ' + error.toString());
+    return createResponse(false, 'Server error: ' + error.toString(), null);
+  }
 }
 
 // ============================================

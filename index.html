@@ -393,14 +393,14 @@
 
     <script>
         // CONFIGURATION: Replace with your Google Apps Script Web App URL
-        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxOqXM2fXySzQZEVtnIkyxvPjhr9YGaebPF9A6W3fugeV1ixbIawvK8AYwtA51FVhDbqA/exec';
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwfjLQ3ZLvwh7CSHQrDHnb8J7Um4w3gGqmPc_hZLJrJ9dbelDJGjOigwuDshvVpuHtndg/exec';
         
         // Google Meet Link
         const MEET_LINK = 'https://meet.google.com/wqq-jtsb-xmy';
 
         // Time restrictions (24-hour format)
-        const START_HOUR = 0;
-        const START_MINUTE = 0;
+        const START_HOUR = 6;
+        const START_MINUTE = 15;
         const END_HOUR = 7;
         const END_MINUTE = 15;
 
@@ -467,12 +467,10 @@
             messageDiv.style.display = 'none';
 
             try {
-                const response = await fetch(SCRIPT_URL, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({ mobile: mobile })
+                // Use GET method with query parameter to avoid CORS issues
+                const response = await fetch(SCRIPT_URL + '?mobile=' + encodeURIComponent(mobile), {
+                    method: 'GET',
+                    redirect: 'follow'
                 });
 
                 const data = await response.json();
