@@ -393,7 +393,7 @@
 
     <script>
         // CONFIGURATION: Replace with your Google Apps Script Web App URL
-        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwfjLQ3ZLvwh7CSHQrDHnb8J7Um4w3gGqmPc_hZLJrJ9dbelDJGjOigwuDshvVpuHtndg/exec';
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzJfrdyaRoOel0JeD4W_d5_FclVQKoqQUsYp7YMh4qPTKnap6ZaAZw88V3MybCS1UuWWg/exec';
         
         // Google Meet Link
         const MEET_LINK = 'https://meet.google.com/wqq-jtsb-xmy';
@@ -467,13 +467,46 @@
             messageDiv.style.display = 'none';
 
             try {
-                // Use GET method with query parameter to avoid CORS issues
-                const response = await fetch(SCRIPT_URL + '?mobile=' + encodeURIComponent(mobile), {
-                    method: 'GET',
-                    redirect: 'follow'
+                // Use JSONP to bypass CORS
+                const callbackName = 'attendanceCallback_' + Date.now();
+                const url = SCRIPT_URL + '?mobile=' + encodeURIComponent(mobile) + '&callback=' + callbackName;
+                
+                // Create promise for JSONP
+                const jsonpPromise = new Promise((resolve, reject) => {
+                    // Set timeout
+                    const timeout = setTimeout(() => {
+                        cleanup();
+                        reject(new Error('Request timeout'));
+                    }, 30000);
+                    
+                    // Define callback function
+                    window[callbackName] = function(data) {
+                        cleanup();
+                        resolve(data);
+                    };
+                    
+                    // Create script tag
+                    const script = document.createElement('script');
+                    script.src = url;
+                    script.onerror = function() {
+                        cleanup();
+                        reject(new Error('Script load error'));
+                    };
+                    
+                    // Cleanup function
+                    function cleanup() {
+                        clearTimeout(timeout);
+                        delete window[callbackName];
+                        if (script.parentNode) {
+                            script.parentNode.removeChild(script);
+                        }
+                    }
+                    
+                    // Append script to page
+                    document.body.appendChild(script);
                 });
-
-                const data = await response.json();
+                
+                const data = await jsonpPromise;
 
                 if (data.success) {
                     // Create personalized welcome message

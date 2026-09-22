@@ -59,44 +59,69 @@ function doPost(e) {
 }
 
 // ============================================
-// HANDLE GET REQUESTS (for CORS preflight and attendance marking)
+// HANDLE GET REQUESTS (with JSONP support)
 // ============================================
 
 function doGet(e) {
   try {
+    let result;
+    
     // Check if mobile parameter is provided
     if (e.parameter && e.parameter.mobile) {
       const mobile = e.parameter.mobile;
       
       // Validate mobile number
       if (!mobile || !/^[0-9]{10}$/.test(mobile)) {
-        return createResponse(false, 'Invalid mobile number format', null);
-      }
-
-      // Check time restriction
-      if (!isWithinAllowedTime()) {
-        return createResponse(false, 'Access is only allowed between 6:15 AM and 7:15 AM', null);
-      }
-
-      // Check if user is registered and get their name
-      const userName = getUserName(mobile);
-
-      // Mark attendance (all users allowed)
-      const marked = markAttendance(mobile);
-      
-      if (marked) {
-        // Return success with user name (if found)
-        return createResponse(true, 'Attendance marked successfully', userName);
+        result = { success: false, message: 'Invalid mobile number format', userName: null };
+      } else if (!isWithinAllowedTime()) {
+        // Check time restriction
+        result = { success: false, message: 'Access is only allowed between 6:15 AM and 7:15 AM', userName: null };
       } else {
-        return createResponse(false, 'Failed to mark attendance. Please try again.', null);
+        // Check if user is registered and get their name
+        const userName = getUserName(mobile);
+
+        // Mark attendance (all users allowed)
+        const marked = markAttendance(mobile);
+        
+        if (marked) {
+          result = { success: true, message: 'Attendance marked successfully', userName: userName };
+        } else {
+          result = { success: false, message: 'Failed to mark attendance. Please try again.', userName: null };
+        }
       }
+    } else {
+      // Default response
+      result = { success: true, message: 'Service is running', userName: null };
     }
     
-    // Default response
-    return createResponse(true, 'Service is running', null);
+    // Check if JSONP callback is provided
+    const callback = e.parameter.callback;
+    if (callback) {
+      // Return JSONP response
+      return ContentService
+        .createTextOutput(callback + '(' + JSON.stringify(result) + ')')
+        .setMimeType(ContentService.MimeType.JAVASCRIPT);
+    }
+    
+    // Return regular JSON response
+    return ContentService
+      .createTextOutput(JSON.stringify(result))
+      .setMimeType(ContentService.MimeType.JSON);
+      
   } catch (error) {
     Logger.log('Error in doGet: ' + error.toString());
-    return createResponse(false, 'Server error: ' + error.toString(), null);
+    const errorResult = { success: false, message: 'Server error: ' + error.toString(), userName: null };
+    
+    const callback = e.parameter.callback;
+    if (callback) {
+      return ContentService
+        .createTextOutput(callback + '(' + JSON.stringify(errorResult) + ')')
+        .setMimeType(ContentService.MimeType.JAVASCRIPT);
+    }
+    
+    return ContentService
+      .createTextOutput(JSON.stringify(errorResult))
+      .setMimeType(ContentService.MimeType.JSON);
   }
 }
 
