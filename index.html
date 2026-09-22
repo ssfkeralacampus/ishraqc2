@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" dir="rtl">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>إشراق الإيمان - Campus Dars</title>
+    <title>Campus Dars - Daily Lecture</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
@@ -69,24 +69,11 @@
             margin-bottom: 25px;
         }
 
-        .logo-text {
-            font-family: 'Amiri', serif;
-            font-size: 48px;
-            font-weight: 700;
-            background: linear-gradient(135deg, #7A8F3E 0%, #4A6741 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 5px;
-            line-height: 1.2;
-            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
-        }
-
         .campus-dars {
-            font-size: 14px;
-            color: #4A6741;
-            font-weight: 600;
-            letter-spacing: 1px;
+            font-size: 32px;
+            color: #2D4A2B;
+            font-weight: 700;
+            letter-spacing: 2px;
             text-transform: uppercase;
             margin-bottom: 10px;
         }
@@ -119,7 +106,6 @@
             border-radius: 20px;
             padding: 20px;
             margin-bottom: 25px;
-            direction: rtl;
         }
 
         .lecture-info {
@@ -173,7 +159,6 @@
             color: #2D4A2B;
             font-size: 24px;
             font-weight: 700;
-            font-family: 'Amiri', serif;
         }
 
         /* Form Section */
@@ -191,7 +176,6 @@
             font-weight: 600;
             margin-bottom: 10px;
             font-size: 16px;
-            text-align: right;
         }
 
         input[type="tel"] {
@@ -204,7 +188,6 @@
             background: white;
             text-align: center;
             font-family: 'Tajawal', sans-serif;
-            direction: ltr;
         }
 
         input[type="tel"]:disabled {
@@ -249,7 +232,7 @@
             font-family: 'Tajawal', sans-serif;
         }
 
-        .btn:hover {
+        .btn:hover:not(:disabled) {
             transform: translateY(-3px);
             box-shadow: 0 10px 35px rgba(107, 127, 53, 0.5);
         }
@@ -274,6 +257,7 @@
             font-size: 16px;
             display: none;
             font-weight: 600;
+            white-space: pre-line;
         }
 
         .message.error {
@@ -324,12 +308,6 @@
             letter-spacing: 0.5px;
         }
 
-        .footer-social {
-            margin-top: 10px;
-            color: #6B7F35;
-            font-size: 13px;
-        }
-
         /* Decorative Islamic Pattern */
         .pattern-decoration {
             position: absolute;
@@ -348,8 +326,8 @@
                 padding: 30px 25px;
             }
 
-            .logo-text {
-                font-size: 40px;
+            .campus-dars {
+                font-size: 28px;
             }
 
             .arabic-title {
@@ -363,7 +341,6 @@
         <div class="pattern-decoration">☪</div>
         
         <div class="logo-section">
-            <div class="logo-text">إشراق الإيمان</div>
             <div class="campus-dars">CAMPUS DARS</div>
             <div class="course-badge">Course 02</div>
             <div class="arabic-title">خلاصة الفقه الإسلامي</div>
@@ -374,19 +351,19 @@
                 <div class="meet-icon">📹</div>
                 <div class="lecture-details">
                     <h3>Google Meet</h3>
-                    <p>محاضرة يومية مباشرة</p>
+                    <p>Daily Live Lecture</p>
                 </div>
             </div>
             
             <div class="time-highlight">
-                <strong>⏰ وقت المحاضرة</strong>
-                <span>6:15 - 7:15 صباحاً</span>
+                <strong>⏰ Lecture Time</strong>
+                <span>6:15 - 7:15 AM</span>
             </div>
         </div>
 
         <form id="accessForm" class="form-section">
             <div class="form-group">
-                <label for="mobile">أدخل رقم الهاتف</label>
+                <label for="mobile">Enter Mobile Number</label>
                 <input 
                     type="tel" 
                     id="mobile" 
@@ -399,7 +376,7 @@
             </div>
 
             <button type="submit" class="btn" id="submitBtn">
-                انضم إلى المحاضرة
+                Join Lecture
             </button>
         </form>
 
@@ -452,7 +429,7 @@
                 mobileInput.disabled = true;
                 mobileInput.placeholder = 'Access restricted outside 6:15-7:15 AM';
                 submitBtn.disabled = true;
-                showMessage('⏰ المحاضرة متاحة فقط من 6:15 صباحاً إلى 7:15 صباحاً', 'error');
+                showMessage('⏰ Access is only allowed between 6:15 AM and 7:15 AM', 'error');
             } else {
                 mobileInput.disabled = false;
                 mobileInput.placeholder = '10-digit mobile number';
@@ -472,7 +449,7 @@
             
             // Double-check time restriction
             if (!isWithinAllowedTime()) {
-                showMessage('⏰ المحاضرة متاحة فقط من 6:15 صباحاً إلى 7:15 صباحاً', 'error');
+                showMessage('⏰ Access is only allowed between 6:15 AM and 7:15 AM', 'error');
                 return;
             }
 
@@ -480,7 +457,7 @@
             
             // Validate mobile number
             if (!/^[0-9]{10}$/.test(mobile)) {
-                showMessage('الرجاء إدخال رقم هاتف صحيح مكون من 10 أرقام', 'error');
+                showMessage('Please enter a valid 10-digit mobile number', 'error');
                 return;
             }
 
@@ -504,31 +481,27 @@
                     // Create personalized welcome message
                     let welcomeMessage = '';
                     if (data.userName) {
-                        // User is registered - show personalized welcome in Arabic
-                        welcomeMessage = `🎉 مرحباً ${data.userName}! تم تسجيل الحضور بنجاح`;
+                        // User is registered - show personalized welcome
+                        welcomeMessage = `🎉 Welcome, ${data.userName}! Attendance marked successfully.`;
                     } else {
-                        // User is not registered - show general welcome in Arabic
-                        welcomeMessage = '✅ مرحباً بك! تم تسجيل الحضور بنجاح';
+                        // User is not registered - show general welcome
+                        welcomeMessage = '✅ Welcome! Attendance marked successfully.';
                     }
                     
-                    showMessage(welcomeMessage + '\nجارٍ التوجيه إلى المحاضرة...', 'success');
+                    showMessage(welcomeMessage + '\nRedirecting to lecture...', 'success');
                     
                     // Redirect to Google Meet after 2 seconds
                     setTimeout(() => {
                         window.location.href = MEET_LINK;
                     }, 2000);
                 } else {
-                    // Show error message in Arabic
-                    let errorMsg = data.message;
-                    if (errorMsg.includes('only allowed between')) {
-                        errorMsg = 'المحاضرة متاحة فقط من 6:15 صباحاً إلى 7:15 صباحاً';
-                    }
-                    showMessage(errorMsg, 'error');
+                    // Show error message
+                    showMessage(data.message || 'Access denied', 'error');
                     submitBtn.disabled = false;
                 }
             } catch (error) {
                 console.error('Error:', error);
-                showMessage('❌ خطأ في الاتصال. الرجاء المحاولة مرة أخرى', 'error');
+                showMessage('❌ Connection error. Please try again.', 'error');
                 submitBtn.disabled = false;
             } finally {
                 loading.style.display = 'none';
