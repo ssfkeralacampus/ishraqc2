@@ -467,17 +467,17 @@
             messageDiv.style.display = 'none';
 
             try {
-                // Use JSONP to bypass CORS
+                // Use JSONP to bypass CORS - with longer timeout for mobile
                 const callbackName = 'attendanceCallback_' + Date.now();
                 const url = SCRIPT_URL + '?mobile=' + encodeURIComponent(mobile) + '&callback=' + callbackName;
                 
                 // Create promise for JSONP
                 const jsonpPromise = new Promise((resolve, reject) => {
-                    // Set timeout
+                    // Set longer timeout for mobile networks (60 seconds)
                     const timeout = setTimeout(() => {
                         cleanup();
-                        reject(new Error('Request timeout'));
-                    }, 30000);
+                        reject(new Error('Request timeout - Please check your internet connection'));
+                    }, 60000);
                     
                     // Define callback function
                     window[callbackName] = function(data) {
@@ -488,22 +488,38 @@
                     // Create script tag
                     const script = document.createElement('script');
                     script.src = url;
-                    script.onerror = function() {
+                    script.async = true;
+                    script.defer = true;
+                    
+                    script.onerror = function(err) {
                         cleanup();
-                        reject(new Error('Script load error'));
+                        reject(new Error('Network error - Please check your internet connection'));
+                    };
+                    
+                    script.onload = function() {
+                        // Some browsers don't call the callback immediately
+                        setTimeout(() => {
+                            if (window[callbackName]) {
+                                // Callback wasn't called, something went wrong
+                                cleanup();
+                                reject(new Error('Response error - Please try again'));
+                            }
+                        }, 5000);
                     };
                     
                     // Cleanup function
                     function cleanup() {
                         clearTimeout(timeout);
-                        delete window[callbackName];
+                        if (window[callbackName]) {
+                            delete window[callbackName];
+                        }
                         if (script.parentNode) {
                             script.parentNode.removeChild(script);
                         }
                     }
                     
                     // Append script to page
-                    document.body.appendChild(script);
+                    document.head.appendChild(script);
                 });
                 
                 const data = await jsonpPromise;
@@ -532,7 +548,7 @@
                 }
             } catch (error) {
                 console.error('Error:', error);
-                showMessage('❌ Connection error. Please try again.', 'error');
+                showMessage('❌ ' + (error.message || 'Connection error. Please try again.'), 'error');
                 submitBtn.disabled = false;
             } finally {
                 loading.style.display = 'none';
