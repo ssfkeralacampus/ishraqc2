@@ -213,45 +213,69 @@ function isRegistered(mobile) {
 // ============================================
 
 function markAttendance(mobile) {
+  // Use lock to prevent race conditions when multiple users submit simultaneously
+  const lock = LockService.getScriptLock();
+  
   try {
+    // Wait up to 30 seconds for lock
+    lock.waitLock(30000);
+    
     // Open the SEPARATE attendance spreadsheet
     const ss = SpreadsheetApp.openById(ATTENDANCE_SHEET_ID);
+    
+    // FORCE RELOAD - clear cache
+    ss.toast('Processing attendance...', 'Attendance System', 1);
+    
     let attendanceSheet = ss.getSheetByName(ATTENDANCE_SHEET_NAME);
     
     // Create attendance sheet if it doesn't exist
     if (!attendanceSheet) {
       attendanceSheet = ss.insertSheet(ATTENDANCE_SHEET_NAME);
       attendanceSheet.getRange('A1').setValue('Phone Number');
+      SpreadsheetApp.flush();
     }
 
     const today = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
     
-    // Get current dimensions
-    const lastRow = Math.max(attendanceSheet.getLastRow(), 1);
-    const lastCol = Math.max(attendanceSheet.getLastColumn(), 1);
+    // Get current dimensions - FRESH READ
+    const lastRow = attendanceSheet.getLastRow();
+    const lastCol = attendanceSheet.getLastColumn();
     
-    // Get ALL headers (first row) - force read from sheet
-    const headers = attendanceSheet.getRange(1, 1, 1, lastCol).getValues()[0];
+    Logger.log('Last Row: ' + lastRow + ', Last Col: ' + lastCol);
     
-    Logger.log('Current headers: ' + JSON.stringify(headers));
-    Logger.log('Looking for date: ' + today);
+    // Read the ENTIRE first row to get all headers (not using getDataRange)
+    let headers = [];
+    if (lastCol >= 1) {
+      headers = attendanceSheet.getRange(1, 1, 1, lastCol).getValues()[0];
+    } else {
+      headers = ['Phone Number']; // Default if sheet is empty
+    }
     
-    // Check if today's date column ALREADY exists
+    Logger.log('Headers read: ' + JSON.stringify(headers));
+    Logger.log('Today: ' + today);
+    
+    // Search for today's date in headers
     let dateColumnIndex = -1;
-    for (let i = 0; i < headers.length; i++) {
-      const headerValue = String(headers[i]).trim();
-      if (headerValue === today) {
-        dateColumnIndex = i;
-        Logger.log('Found existing date column at index: ' + dateColumnIndex);
+    for (let col = 0; col < headers.length; col++) {
+      const headerVal = String(headers[col]);
+      Logger.log('Comparing column ' + col + ': "' + headerVal + '" === "' + today + '"');
+      if (headerVal === today) {
+        dateColumnIndex = col;
+        Logger.log('✓ FOUND existing date at column index: ' + dateColumnIndex);
         break;
       }
     }
     
-    // If today's date column doesn't exist, create it as the NEXT column
+    // If date column not found, create it
     if (dateColumnIndex === -1) {
-      dateColumnIndex = lastCol; // Use lastCol, not headers.length
-      attendanceSheet.getRange(1, dateColumnIndex + 1).setValue(today);
-      Logger.log('Created new date column at index: ' + dateColumnIndex + ' (column ' + (dateColumnIndex + 1) + ')');
+      dateColumnIndex = lastCol; // Next column after the last one
+      const newCol = dateColumnIndex + 1;
+      Logger.log('✗ Date NOT found. Creating at column: ' + newCol);
+      attendanceSheet.getRange(1, newCol).setValue(today);
+      SpreadsheetApp.flush(); // Force write immediately
+      Logger.log('Date column created at column: ' + newCol);
+    } else {
+      Logger.log('Using existing date column: ' + (dateColumnIndex + 1));
     }
     
     // Get all phone numbers in column A
@@ -260,31 +284,45 @@ function markAttendance(mobile) {
       phoneNumbers = attendanceSheet.getRange(2, 1, lastRow - 1, 1).getValues().flat();
     }
     
-    // Find if mobile number already exists (prevent duplicates)
+    Logger.log('Phone numbers in sheet: ' + JSON.stringify(phoneNumbers));
+    
+    // Find if mobile number already exists
     let phoneRowIndex = -1;
     for (let i = 0; i < phoneNumbers.length; i++) {
-      if (String(phoneNumbers[i]).trim() === mobile) {
-        phoneRowIndex = i + 2; // +2 because we start from row 2 and array is 0-indexed
-        Logger.log('Found existing phone at row: ' + phoneRowIndex);
+      if (String(phoneNumbers[i]).trim() === mobile.trim()) {
+        phoneRowIndex = i + 2;
+        Logger.log('Found phone at row: ' + phoneRowIndex);
         break;
       }
     }
     
-    // If mobile number doesn't exist, add it to a new row
+    // If phone doesn't exist, add it
     if (phoneRowIndex === -1) {
       phoneRowIndex = lastRow + 1;
       attendanceSheet.getRange(phoneRowIndex, 1).setValue(mobile);
-      Logger.log('Created new phone row at: ' + phoneRowIndex);
+      Logger.log('Added phone at new row: ' + phoneRowIndex);
     }
     
-    // Mark attendance as "true" for today's date
-    const targetCell = attendanceSheet.getRange(phoneRowIndex, dateColumnIndex + 1);
-    targetCell.setValue('true');
-    Logger.log('Marked attendance at row ' + phoneRowIndex + ', column ' + (dateColumnIndex + 1));
+    // Mark attendance
+    const attendanceCol = dateColumnIndex + 1;
+    attendanceSheet.getRange(phoneRowIndex, attendanceCol).setValue('true');
+    SpreadsheetApp.flush(); // Force write
+    
+    Logger.log('✓ Marked attendance: Row=' + phoneRowIndex + ', Col=' + attendanceCol);
+    
+    // Release lock
+    lock.releaseLock();
     
     return true;
+    
   } catch (error) {
-    Logger.log('Error in markAttendance: ' + error.toString());
+    Logger.log('ERROR: ' + error.toString());
+    Logger.log('Error stack: ' + error.stack);
+    try {
+      lock.releaseLock();
+    } catch (e) {
+      // Ignore
+    }
     return false;
   }
 }
