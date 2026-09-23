@@ -226,29 +226,35 @@ function markAttendance(mobile) {
 
     const today = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
     
-    // Get all data from attendance sheet
+    // Get current dimensions
     const lastRow = Math.max(attendanceSheet.getLastRow(), 1);
     const lastCol = Math.max(attendanceSheet.getLastColumn(), 1);
     
-    // Get headers (first row)
+    // Get ALL headers (first row) - force read from sheet
     const headers = attendanceSheet.getRange(1, 1, 1, lastCol).getValues()[0];
     
-    // Check if today's date column exists
+    Logger.log('Current headers: ' + JSON.stringify(headers));
+    Logger.log('Looking for date: ' + today);
+    
+    // Check if today's date column ALREADY exists
     let dateColumnIndex = -1;
     for (let i = 0; i < headers.length; i++) {
-      if (headers[i] === today) {
+      const headerValue = String(headers[i]).trim();
+      if (headerValue === today) {
         dateColumnIndex = i;
+        Logger.log('Found existing date column at index: ' + dateColumnIndex);
         break;
       }
     }
     
-    // If today's date column doesn't exist, create it
+    // If today's date column doesn't exist, create it as the NEXT column
     if (dateColumnIndex === -1) {
-      dateColumnIndex = headers.length;
+      dateColumnIndex = lastCol; // Use lastCol, not headers.length
       attendanceSheet.getRange(1, dateColumnIndex + 1).setValue(today);
+      Logger.log('Created new date column at index: ' + dateColumnIndex + ' (column ' + (dateColumnIndex + 1) + ')');
     }
     
-    // Get all phone numbers in column A (to check for duplicates)
+    // Get all phone numbers in column A
     let phoneNumbers = [];
     if (lastRow > 1) {
       phoneNumbers = attendanceSheet.getRange(2, 1, lastRow - 1, 1).getValues().flat();
@@ -259,6 +265,7 @@ function markAttendance(mobile) {
     for (let i = 0; i < phoneNumbers.length; i++) {
       if (String(phoneNumbers[i]).trim() === mobile) {
         phoneRowIndex = i + 2; // +2 because we start from row 2 and array is 0-indexed
+        Logger.log('Found existing phone at row: ' + phoneRowIndex);
         break;
       }
     }
@@ -267,10 +274,13 @@ function markAttendance(mobile) {
     if (phoneRowIndex === -1) {
       phoneRowIndex = lastRow + 1;
       attendanceSheet.getRange(phoneRowIndex, 1).setValue(mobile);
+      Logger.log('Created new phone row at: ' + phoneRowIndex);
     }
     
-    // Mark attendance as "true" for today's date (using the existing row for this phone number)
-    attendanceSheet.getRange(phoneRowIndex, dateColumnIndex + 1).setValue('true');
+    // Mark attendance as "true" for today's date
+    const targetCell = attendanceSheet.getRange(phoneRowIndex, dateColumnIndex + 1);
+    targetCell.setValue('true');
+    Logger.log('Marked attendance at row ' + phoneRowIndex + ', column ' + (dateColumnIndex + 1));
     
     return true;
   } catch (error) {
