@@ -469,6 +469,74 @@
             messageDiv.style.display = 'none';
 
             try {
+                console.log('Calling API:', API_URL);
+                console.log('Mobile:', mobile);
+                
+                // Call Vercel API
+                const response = await fetch(API_URL + '?mobile=' + encodeURIComponent(mobile), {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                console.log('Response status:', response.status);
+                
+                if (!response.ok) {
+                    throw new Error('Server error: ' + response.status);
+                }
+
+                const data = await response.json();
+                console.log('Response data:', data);
+
+                if (data.success) {
+                    // Create personalized welcome message
+                    let welcomeMessage = '';
+                    if (data.userName) {
+                        welcomeMessage = `🎉 Welcome, ${data.userName}! Attendance marked successfully.`;
+                    } else {
+                        welcomeMessage = '✅ Welcome! Attendance marked successfully.';
+                    }
+                    
+                    showMessage(welcomeMessage + '\nRedirecting to lecture...', 'success');
+                    
+                    // Redirect to Google Meet after 2 seconds
+                    setTimeout(() => {
+                        window.location.href = MEET_LINK;
+                    }, 2000);
+                } else {
+                    showMessage(data.message || 'Access denied', 'error');
+                    submitBtn.disabled = false;
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('❌ ' + error.message, 'error');
+                submitBtn.disabled = false;
+            } finally {
+                loading.style.display = 'none';
+            }
+        });
+            
+            // Double-check time restriction
+            if (!isWithinAllowedTime()) {
+                showMessage('⏰ Access is only allowed between 6:15 AM and 7:15 AM', 'error');
+                return;
+            }
+
+            const mobile = mobileInput.value.trim();
+            
+            // Validate mobile number
+            if (!/^[0-9]{10}$/.test(mobile)) {
+                showMessage('Please enter a valid 10-digit mobile number', 'error');
+                return;
+            }
+
+            // Disable form
+            submitBtn.disabled = true;
+            loading.style.display = 'block';
+            messageDiv.style.display = 'none';
+
+            try {
                 // Log for debugging
                 console.log('Starting attendance submission...');
                 console.log('Mobile:', mobile);

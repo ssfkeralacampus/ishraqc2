@@ -1,27 +1,27 @@
-// Vercel Serverless Function to relay requests to Google Apps Script
-// This bypasses mobile network blocks
-
+// Vercel Serverless Function - works in both Node.js and Edge runtime
 export default async function handler(req, res) {
-  // Allow CORS
+  // Set CORS headers
+  res.setHeader('Access-Control-Allow-Credentials', 'true');
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,PATCH,DELETE,POST,PUT');
+  res.setHeader('Access-Control-Allow-Headers', 'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version');
 
-  // Handle preflight OPTIONS request
+  // Handle OPTIONS preflight request
   if (req.method === 'OPTIONS') {
-    return res.status(200).end();
+    res.status(200).end();
+    return;
   }
 
   try {
     // Your Google Apps Script URL
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwvraxLZt3G3bGtw5jrXpgcTwDS3EVbREfcVb3SHQPMhUlrQdJuarJiRia1Uqw9xnLXkA/exec';
 
-    // Get mobile number from query or body
+    // Get mobile number from query string or body
     let mobile;
-    if (req.method === 'GET' && req.query) {
+    if (req.method === 'GET') {
       mobile = req.query.mobile;
-    } else if (req.method === 'POST' && req.body) {
-      mobile = req.body.mobile;
+    } else if (req.method === 'POST') {
+      mobile = req.body?.mobile || JSON.parse(req.body || '{}').mobile;
     }
 
     if (!mobile) {
@@ -32,29 +32,38 @@ export default async function handler(req, res) {
       });
     }
 
-    // Validate mobile number
+    // Validate mobile number (10 digits)
     if (!/^[0-9]{10}$/.test(mobile)) {
       return res.status(400).json({
         success: false,
-        message: 'Invalid mobile number format',
+        message: 'Invalid mobile number format. Must be 10 digits.',
         userName: null
       });
     }
 
-    // Call Google Apps Script
-    const url = `${APPS_SCRIPT_URL}?mobile=${mobile}`;
+    // Call Google Apps Script with mobile number
+    const scriptUrl = `${APPS_SCRIPT_URL}?mobile=${encodeURIComponent(mobile)}`;
+    console.log('Calling Apps Script:', scriptUrl);
     
-    const response = await fetch(url, {
+    const scriptResponse = await fetch(scriptUrl, {
       method: 'GET',
-      redirect: 'follow'
+      redirect: 'follow',
+      headers: {
+        'Accept': 'application/json'
+      }
     });
 
-    const data = await response.json();
+    if (!scriptResponse.ok) {
+      throw new Error(`Apps Script returned ${scriptResponse.status}`);
+    }
+
+    const data = await scriptResponse.json();
+    console.log('Apps Script response:', data);
 
     return res.status(200).json(data);
 
   } catch (error) {
-    console.error('Error:', error);
+    console.error('Error in API:', error);
     return res.status(500).json({
       success: false,
       message: 'Server error: ' + error.message,
