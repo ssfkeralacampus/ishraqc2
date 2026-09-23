@@ -467,20 +467,30 @@
             messageDiv.style.display = 'none';
 
             try {
+                // Log for debugging
+                console.log('Starting attendance submission...');
+                console.log('Mobile:', mobile);
+                console.log('Script URL:', SCRIPT_URL);
+                
                 // Use JSONP to bypass CORS - with longer timeout for mobile
                 const callbackName = 'attendanceCallback_' + Date.now();
                 const url = SCRIPT_URL + '?mobile=' + encodeURIComponent(mobile) + '&callback=' + callbackName;
+                
+                console.log('Full URL:', url);
+                console.log('Callback name:', callbackName);
                 
                 // Create promise for JSONP
                 const jsonpPromise = new Promise((resolve, reject) => {
                     // Set longer timeout for mobile networks (60 seconds)
                     const timeout = setTimeout(() => {
+                        console.error('Request timed out after 60 seconds');
                         cleanup();
                         reject(new Error('Request timeout - Please check your internet connection'));
                     }, 60000);
                     
                     // Define callback function
                     window[callbackName] = function(data) {
+                        console.log('Callback received:', data);
                         cleanup();
                         resolve(data);
                     };
@@ -490,19 +500,24 @@
                     script.src = url;
                     script.async = true;
                     script.defer = true;
+                    script.type = 'text/javascript';
                     
                     script.onerror = function(err) {
+                        console.error('Script load error:', err);
+                        console.error('Failed to load URL:', url);
                         cleanup();
-                        reject(new Error('Network error - Please check your internet connection'));
+                        reject(new Error('Network error - Cannot reach server. Please check: 1) Internet connection 2) Try WiFi 3) Disable ad blockers'));
                     };
                     
                     script.onload = function() {
+                        console.log('Script tag loaded successfully');
                         // Some browsers don't call the callback immediately
                         setTimeout(() => {
                             if (window[callbackName]) {
                                 // Callback wasn't called, something went wrong
+                                console.error('Script loaded but callback not executed');
                                 cleanup();
-                                reject(new Error('Response error - Please try again'));
+                                reject(new Error('Response error - Server not responding. Please try again.'));
                             }
                         }, 5000);
                     };
@@ -518,8 +533,13 @@
                         }
                     }
                     
+                    // Log before appending
+                    console.log('Appending script to head...');
+                    
                     // Append script to page
                     document.head.appendChild(script);
+                    
+                    console.log('Script appended successfully');
                 });
                 
                 const data = await jsonpPromise;
