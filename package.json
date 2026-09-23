@@ -1,0 +1,14 @@
+{
+  "name": "ishraq-attendance",
+  "version": "1.0.0",
+  "description": "Campus Dars Attendance System",
+  "main": "index.html",
+  "scripts": {
+    "dev": "netlify dev",
+    "build": "echo 'No build needed'"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "netlify-cli": "^17.0.0"
+  }
+}

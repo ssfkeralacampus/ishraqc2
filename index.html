@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net https://fonts.googleapis.com https://fonts.gstatic.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com;">
     <title>Campus Dars - Daily Lecture</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -392,8 +393,9 @@
     </div>
 
     <script>
-        // CONFIGURATION: Replace with your Google Apps Script Web App URL
-        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwvraxLZt3G3bGtw5jrXpgcTwDS3EVbREfcVb3SHQPMhUlrQdJuarJiRia1Uqw9xnLXkA/exec';
+        // CONFIGURATION: Using Netlify Function (no direct Apps Script call)
+        // This works on ALL mobile devices without network restrictions
+        const API_URL = '/api/attendance';
         
         // Google Meet Link
         const MEET_LINK = 'https://meet.google.com/wqq-jtsb-xmy';
@@ -470,79 +472,24 @@
                 // Log for debugging
                 console.log('Starting attendance submission...');
                 console.log('Mobile:', mobile);
-                console.log('Script URL:', SCRIPT_URL);
+                console.log('API URL:', API_URL);
                 
-                // Use JSONP to bypass CORS - with longer timeout for mobile
-                const callbackName = 'attendanceCallback_' + Date.now();
-                const url = SCRIPT_URL + '?mobile=' + encodeURIComponent(mobile) + '&callback=' + callbackName;
-                
-                console.log('Full URL:', url);
-                console.log('Callback name:', callbackName);
-                
-                // Create promise for JSONP
-                const jsonpPromise = new Promise((resolve, reject) => {
-                    // Set longer timeout for mobile networks (60 seconds)
-                    const timeout = setTimeout(() => {
-                        console.error('Request timed out after 60 seconds');
-                        cleanup();
-                        reject(new Error('Request timeout - Please check your internet connection'));
-                    }, 60000);
-                    
-                    // Define callback function
-                    window[callbackName] = function(data) {
-                        console.log('Callback received:', data);
-                        cleanup();
-                        resolve(data);
-                    };
-                    
-                    // Create script tag
-                    const script = document.createElement('script');
-                    script.src = url;
-                    script.async = true;
-                    script.defer = true;
-                    script.type = 'text/javascript';
-                    
-                    script.onerror = function(err) {
-                        console.error('Script load error:', err);
-                        console.error('Failed to load URL:', url);
-                        cleanup();
-                        reject(new Error('Network error - Cannot reach server. Please check: 1) Internet connection 2) Try WiFi 3) Disable ad blockers'));
-                    };
-                    
-                    script.onload = function() {
-                        console.log('Script tag loaded successfully');
-                        // Some browsers don't call the callback immediately
-                        setTimeout(() => {
-                            if (window[callbackName]) {
-                                // Callback wasn't called, something went wrong
-                                console.error('Script loaded but callback not executed');
-                                cleanup();
-                                reject(new Error('Response error - Server not responding. Please try again.'));
-                            }
-                        }, 5000);
-                    };
-                    
-                    // Cleanup function
-                    function cleanup() {
-                        clearTimeout(timeout);
-                        if (window[callbackName]) {
-                            delete window[callbackName];
-                        }
-                        if (script.parentNode) {
-                            script.parentNode.removeChild(script);
-                        }
+                // Use fetch to call our Netlify function (no CORS issues!)
+                const response = await fetch(API_URL + '?mobile=' + encodeURIComponent(mobile), {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json'
                     }
-                    
-                    // Log before appending
-                    console.log('Appending script to head...');
-                    
-                    // Append script to page
-                    document.head.appendChild(script);
-                    
-                    console.log('Script appended successfully');
                 });
+
+                console.log('Response status:', response.status);
                 
-                const data = await jsonpPromise;
+                if (!response.ok) {
+                    throw new Error('Server returned ' + response.status);
+                }
+
+                const data = await response.json();
+                console.log('Response data:', data);
 
                 if (data.success) {
                     // Create personalized welcome message
