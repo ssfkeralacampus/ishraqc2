@@ -3,11 +3,11 @@
 // ============================================
 
 // Replace with your Google Sheet IDs
-const REGISTRATION_SHEET_ID = 'YOUR_REGISTRATION_SHEET_ID_HERE';
-const ATTENDANCE_SHEET_ID = 'YOUR_ATTENDANCE_SHEET_ID_HERE';
+const REGISTRATION_SHEET_ID = '1anIPJWcCReh9lNXSp4ofHIBRE-NQ-01mMDp1JdV3MW4';
+const ATTENDANCE_SHEET_ID = '1LeSHDg6hIernzwQDP-Z_mltqsjkQlebjJbD1WOuKZ9A';
 
 // Sheet names
-const REGISTRATION_SHEET_NAME = 'Registration';
+const REGISTRATION_SHEET_NAME = 'Sheet8';
 const ATTENDANCE_SHEET_NAME = 'Sheet1'; // Or whatever the sheet name is in your attendance spreadsheet
 
 // Time restrictions (24-hour format)
@@ -222,10 +222,6 @@ function markAttendance(mobile) {
     
     // Open the SEPARATE attendance spreadsheet
     const ss = SpreadsheetApp.openById(ATTENDANCE_SHEET_ID);
-    
-    // FORCE RELOAD - clear cache
-    ss.toast('Processing attendance...', 'Attendance System', 1);
-    
     let attendanceSheet = ss.getSheetByName(ATTENDANCE_SHEET_NAME);
     
     // Create attendance sheet if it doesn't exist
@@ -243,7 +239,7 @@ function markAttendance(mobile) {
     
     Logger.log('Last Row: ' + lastRow + ', Last Col: ' + lastCol);
     
-    // Read the ENTIRE first row to get all headers (not using getDataRange)
+    // Read the ENTIRE first row to get all headers
     let headers = [];
     if (lastCol >= 1) {
       headers = attendanceSheet.getRange(1, 1, 1, lastCol).getValues()[0];
@@ -257,9 +253,18 @@ function markAttendance(mobile) {
     // Search for today's date in headers
     let dateColumnIndex = -1;
     for (let col = 0; col < headers.length; col++) {
-      const headerVal = String(headers[col]);
-      Logger.log('Comparing column ' + col + ': "' + headerVal + '" === "' + today + '"');
-      if (headerVal === today) {
+      const headerVal = headers[col];
+      
+      // Convert header to string in yyyy-MM-dd format (handles both Date objects and strings)
+      let headerDateStr = '';
+      if (headerVal instanceof Date) {
+        headerDateStr = Utilities.formatDate(headerVal, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+      } else {
+        headerDateStr = String(headerVal).trim();
+      }
+      
+      Logger.log('Comparing column ' + col + ': "' + headerDateStr + '" === "' + today + '"');
+      if (headerDateStr === today) {
         dateColumnIndex = col;
         Logger.log('✓ FOUND existing date at column index: ' + dateColumnIndex);
         break;
