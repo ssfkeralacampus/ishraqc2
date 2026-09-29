@@ -14,7 +14,7 @@ export default async function handler(req, res) {
 
   try {
     // Your Google Apps Script URL
-    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxomUMfBeNiZEeClzcU5c6kvm8IoQ_PDKhsIshMxdKllYibSvjcO_VAMgzYif1dQXVvNA/exec';
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby_xZH4Q-yTfGOrILRiYVNoAG1dLij3qxUz9fkqTi5QhLTc2INhg3bZ-Z21CioPwCs3sA/exec';
 
     // Get mobile number from query string or body
     let mobile;
